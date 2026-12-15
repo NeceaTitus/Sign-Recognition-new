@@ -26,6 +26,7 @@ public class QuitAppButton : MonoBehaviour
 
     private void HandleClick()
     {
+        Debug.Log("[QuitAppButton] Inchidere aplicatie...");
 #if UNITY_EDITOR
         UnityEditor.EditorApplication.isPlaying = false;
 #else
