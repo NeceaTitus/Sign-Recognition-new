@@ -85,17 +85,17 @@ jobs:
           git commit -m "claude: update from Slack"
           git push --set-upstream origin "$BRANCH"
 
+          {
+            printf '%s\n\n' 'Modificare generată de Claude Code la cererea venită din Slack.'
+            printf '%s\n%s\n\n' 'Cerere:' "$COMMAND"
+            printf '%s\n%s\n' 'Utilizator Slack:' "$SLACK_USER_ID"
+          } > /tmp/pr-body.md
+
           gh pr create \
             --base main \
             --head "$BRANCH" \
             --title "Claude: modificare cerută din Slack" \
-            --body "Modificare generată de Claude Code la cererea venită din Slack.
-
-Cerere:
-${COMMAND}
-
-Utilizator Slack:
-${SLACK_USER_ID}"
+            --body-file /tmp/pr-body.md
 
       - name: Report to Slack
         if: always() && inputs.slack_response_url != ''
