@@ -5,6 +5,7 @@ using UnityEngine.UI;
 /// Wires a UI Button to quit the application entirely (e.g. to exit the app on Quest).
 /// </summary>
 [RequireComponent(typeof(Button))]
+// Comentariu de test
 public class QuitAppButton : MonoBehaviour
 {
     private Button _button;
