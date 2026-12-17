@@ -7,7 +7,7 @@ GITHUB_OWNER = "NeceaTitus"
 GITHUB_REPO = "Sign-Recognition-new"
 WORKFLOW_FILE = "ai-agent.yml"
 # Completează după ce afli ID-urile Slack:
-ALLOWED_SLACK_USER_IDS = "U_FIRST,U_SECOND"
+ALLOWED_SLACK_USER_IDS = "U0C9P6FEHNX, U0CLL88PN72"
 
 # Setează secretele cu wrangler secret put, niciodată în acest fișier:
 # SLACK_SIGNING_SECRET
