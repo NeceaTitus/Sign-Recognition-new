@@ -1,0 +1,135 @@
+name: Claude Slack Agent
+
+on:
+  workflow_dispatch:
+    inputs:
+      command:
+        description: "Comanda primită din Slack"
+        required: true
+        type: string
+      slack_response_url:
+        description: "Slack response URL"
+        required: false
+        type: string
+      slack_user_id:
+        description: "Slack user ID"
+        required: true
+        type: string
+      slack_channel_id:
+        description: "Slack channel ID"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  id-token: write
+  actions: read
+
+jobs:
+  claude:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ github.token }}
+
+      - name: Run Claude Code
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            Lucrează în repository-ul Unity Sign-Recognition-new.
+
+            Cererea utilizatorului din Slack este:
+            ${{ inputs.command }}
+
+            Analizează proiectul înainte să modifici fișierele.
+            Aplică modificarea cerută numai dacă este clară și sigură.
+            Nu modifica fișierul ProjectSettings/ProjectVersion.txt.
+            Nu modifica secrete, tokenuri sau configurații de autentificare.
+            Păstrează compatibilitatea cu Unity 6000.2.4f1, URP, Android și Meta Quest.
+            La final, lasă modificările în working tree pentru ca workflow-ul să creeze Pull Request-ul.
+          claude_args: "--max-turns 8"
+
+      - name: Check for changes
+        id: changes
+        shell: bash
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Create branch and Pull Request
+        if: steps.changes.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMAND: ${{ inputs.command }}
+          SLACK_USER_ID: ${{ inputs.slack_user_id }}
+        shell: bash
+        run: |
+          BRANCH="claude/slack-${GITHUB_RUN_ID}"
+
+          git config user.name "claude-slack-agent"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git checkout -b "$BRANCH"
+          git add -A
+          git commit -m "claude: update from Slack"
+          git push --set-upstream origin "$BRANCH"
+
+          gh pr create \
+            --base main \
+            --head "$BRANCH" \
+            --title "Claude: modificare cerută din Slack" \
+            --body "Modificare generată de Claude Code la cererea venită din Slack.
+
+Cerere:
+${COMMAND}
+
+Utilizator Slack:
+${SLACK_USER_ID}"
+
+      - name: Report to Slack
+        if: always() && inputs.slack_response_url != ''
+        env:
+          SLACK_RESPONSE_URL: ${{ inputs.slack_response_url }}
+          JOB_STATUS: ${{ job.status }}
+          CHANGED: ${{ steps.changes.outputs.changed }}
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import urllib.request
+
+          status = os.environ.get("JOB_STATUS", "unknown")
+          changed = os.environ.get("CHANGED", "false")
+
+          if status == "success" and changed == "true":
+              text = "Claude a terminat modificarea și a creat un Pull Request. Verifică tab-ul Pull requests din GitHub."
+          elif status == "success":
+              text = "Claude a terminat, dar nu a găsit modificări de aplicat."
+          else:
+              text = f"Agentul Claude a eșuat. Status: {status}. Verifică GitHub Actions pentru detalii."
+
+          payload = {
+              "response_type": "in_channel",
+              "text": text
+          }
+
+          request = urllib.request.Request(
+              os.environ["SLACK_RESPONSE_URL"],
+              data=json.dumps(payload).encode("utf-8"),
+              headers={"Content-Type": "application/json"}
+          )
+
+          urllib.request.urlopen(request, timeout=10).read()
+          PY
