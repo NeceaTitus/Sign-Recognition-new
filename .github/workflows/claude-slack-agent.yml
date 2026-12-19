@@ -37,7 +37,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
-          token: ${{ github.token }}
+          token: ${{ secrets.AGENT_GITHUB_TOKEN || github.token }}
 
       - name: Run Claude Code
         uses: anthropics/claude-code-action@v1
@@ -70,7 +70,7 @@ jobs:
       - name: Create branch and Pull Request
         if: steps.changes.outputs.changed == 'true'
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.AGENT_GITHUB_TOKEN || github.token }}
           COMMAND: ${{ inputs.command }}
           SLACK_USER_ID: ${{ inputs.slack_user_id }}
         shell: bash
@@ -79,6 +79,8 @@ jobs:
 
           git config user.name "claude-slack-agent"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
 
           git checkout -b "$BRANCH"
           git add -A
