@@ -56,6 +56,7 @@ jobs:
             Păstrează compatibilitatea cu Unity 6000.2.4f1, URP, Android și Meta Quest.
             La final, lasă modificările în working tree pentru ca workflow-ul să creeze Pull Request-ul.
           claude_args: "--max-turns 8"
+          show_full_output: "true"
 
       - name: Check for changes
         id: changes
