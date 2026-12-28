@@ -50,7 +50,21 @@ public class SelectionDebugLogger : MonoBehaviour
     private void OnFieldSelect(string text)
     {
         if (!enableLogging) return;
-        Debug.Log($"[SelDebug] frame={Time.frameCount} TMP_InputField.onSelect fired, text=\"{text}\"");
+        Debug.Log($"[SelDebug] frame={Time.frameCount} TMP_InputField.onSelect fired, text='{text}'");
+    }
+
+    private void OnFieldDeselect(string text)
+    {
+        if (!enableLogging) return;
+        Debug.Log($"[SelDebug] frame={Time.frameCount} TMP_InputField.onDeselect fired, text='{text}'");
+    }
+
+    private void OnFieldEndEdit(string text)
+    {
+        if (!enableLogging) return;
+        Debug.Log($"[SelDebug] frame={Time.frameCount} TMP_InputField.onEndEdit fired, text='{text}'");
+    }
+}xt=\"{text}\"");
     }
 
     private void OnFieldDeselect(string text)
