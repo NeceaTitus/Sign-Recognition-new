@@ -12,7 +12,7 @@ public class MicrophoneToggleButton : MonoBehaviour
 {
     [Header("Speech Service Reference")]
     [Tooltip("Reference to the speech recognizer. If null, will search for one in the scene.")]
-    [SerializeField] private AndroidSpeechRecognizer dictationController;
+    [SerializeField] private MonoBehaviour dictationController;
 
     [Header("Icon Settings")]
     [SerializeField] private Image iconImage;
@@ -26,6 +26,7 @@ public class MicrophoneToggleButton : MonoBehaviour
     [SerializeField] private string micOffText = "Microfon: Oprit";
 
     private Button _button;
+    private ISpeechService _speechService;
 
     private void Awake()
     {
@@ -41,9 +42,26 @@ public class MicrophoneToggleButton : MonoBehaviour
             label = GetComponentInChildren<TMP_Text>();
         }
 
-        if (dictationController == null)
+        ResolveSpeechService();
+    }
+
+    private void ResolveSpeechService()
+    {
+        if (dictationController is ISpeechService service)
         {
-            dictationController = FindFirstObjectByType<AndroidSpeechRecognizer>();
+            _speechService = service;
+        }
+        else
+        {
+            foreach (var mb in FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
+            {
+                if (mb is ISpeechService s)
+                {
+                    _speechService = s;
+                    dictationController = mb;
+                    break;
+                }
+            }
         }
     }
 
@@ -54,14 +72,16 @@ public class MicrophoneToggleButton : MonoBehaviour
             _button.onClick.AddListener(HandleClick);
         }
 
-        if (dictationController != null)
+        ResolveSpeechService();
+
+        if (_speechService != null)
         {
-            dictationController.OnMicrophoneStateChanged += UpdateVisuals;
-            UpdateVisuals(dictationController.IsMicrophoneEnabled);
+            _speechService.OnMicrophoneStateChanged += UpdateVisuals;
+            UpdateVisuals(_speechService.IsMicrophoneEnabled);
         }
         else
         {
-            Debug.LogWarning("[MicrophoneToggleButton] Niciun AndroidSpeechRecognizer atasat sau gasit in scena.");
+            Debug.LogWarning("[MicrophoneToggleButton] Niciun ISpeechService atasat sau gasit in scena.");
         }
     }
 
@@ -70,6 +90,35 @@ public class MicrophoneToggleButton : MonoBehaviour
         if (_button != null)
         {
             _button.onClick.RemoveListener(HandleClick);
+        }
+
+        if (_speechService != null)
+        {
+            _speechService.OnMicrophoneStateChanged -= UpdateVisuals;
+        }
+    }
+
+    private void HandleClick()
+    {
+        if (_speechService != null)
+        {
+            _speechService.ToggleMicrophone();
+        }
+    }
+
+    private void UpdateVisuals(bool microphoneEnabled)
+    {
+        if (iconImage != null)
+        {
+            iconImage.sprite = microphoneEnabled ? micOnSprite : micOffSprite;
+        }
+
+        if (label != null)
+        {
+            label.text = microphoneEnabled ? micOnText : micOffText;
+        }
+    }
+}       _button.onClick.RemoveListener(HandleClick);
         }
 
         if (dictationController != null)

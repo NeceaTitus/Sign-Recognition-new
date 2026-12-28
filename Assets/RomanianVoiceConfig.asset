@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ae5a46bda3295124c99b0e6537ac7252, type: 3}
   m_Name: RomanianVoiceConfig
   m_EditorClassIdentifier: Meta.WitAi::Meta.WitAi.Data.Configuration.WitConfiguration
-  _clientAccessToken: GMCCPZ7JBH3PRO6OYXXLTXOWCXIBQP65
-  editorVersionTag: 
-  buildVersionTag: 
+  _clientAccessToken:
+  editorVersionTag:
+  buildVersionTag:
   _appInfo:
     name: voice_recognition
     id: 4494627654193334
@@ -32,7 +32,7 @@ MonoBehaviour:
     - name: alfa
       created_at: 2026-07-20T12:22:53-0700
       updated_at: 2026-07-20T12:22:55-0700
-      desc: 
+      desc:
     voices:
     - name: wit$British Butler
       locale: en_GB
@@ -545,16 +545,16 @@ MonoBehaviour:
   _requestType: 0
   _requestTimeoutMs: 10000
   endpointConfiguration:
-    _uriScheme: 
-    _authority: 
+    _uriScheme:
+    _authority:
     _port: 0
-    _witApiVersion: 
-    _message: 
-    _speech: 
-    _dictation: 
-    _synthesize: 
-    _event: 
-    _converse: 
+    _witApiVersion:
+    _message:
+    _speech:
+    _dictation:
+    _synthesize:
+    _event:
+    _converse:
   isDemoOnly: 0
   useIntentAttributes: 1
   useConduit: 1
