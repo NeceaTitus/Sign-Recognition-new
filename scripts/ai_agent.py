@@ -80,6 +80,25 @@ for edit in edits:
     actual.write_text(text.replace(old, new, 1))
     changed = True
 if changed:
+    modified_files = subprocess.check_output(
+        ["git", "diff", "--name-only"],
+        text=True
+    ).splitlines()
+
+    for rel in modified_files:
+        path = ROOT / rel
+
+        if not path.is_file():
+            continue
+
+        data = path.read_bytes()
+
+        # Elimină spațiile și taburile de la sfârșitul liniilor.
+        # Nu modifică spațiile din interiorul textului.
+        data = re.sub(rb"[ \t]+(?=\r?\n)", b"", data)
+
+        path.write_bytes(data)
+
     subprocess.run(["git", "diff", "--check"], check=True)
 with open(os.environ["GITHUB_OUTPUT"], "a") as out:
     out.write(f"changed={'true' if changed else 'false'}\n")
