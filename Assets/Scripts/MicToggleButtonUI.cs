@@ -10,13 +10,15 @@ using UnityEngine;
 [Obsolete("Use MicrophoneToggleButton which handles both icon and label.")]
 public class MicToggleButtonUI : MonoBehaviour
 {
-    [SerializeField] private AndroidSpeechRecognizer dictationController;
+    [SerializeField] private MonoBehaviour dictationController;
     [SerializeField] private TMP_Text label;
+
+    private ISpeechService _speechService;
 
     private void Reset()
     {
         label = GetComponentInChildren<TMP_Text>();
-        dictationController = FindFirstObjectByType<AndroidSpeechRecognizer>();
+        ResolveSpeechService();
     }
 
     private void Awake()
@@ -26,26 +28,44 @@ public class MicToggleButtonUI : MonoBehaviour
             label = GetComponentInChildren<TMP_Text>();
         }
 
-        if (dictationController == null)
+        ResolveSpeechService();
+    }
+
+    private void ResolveSpeechService()
+    {
+        if (dictationController is ISpeechService service)
         {
-            dictationController = FindFirstObjectByType<AndroidSpeechRecognizer>();
+            _speechService = service;
+        }
+        else
+        {
+            foreach (var mb in FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
+            {
+                if (mb is ISpeechService s)
+                {
+                    _speechService = s;
+                    dictationController = mb;
+                    break;
+                }
+            }
         }
     }
 
     private void OnEnable()
     {
-        if (dictationController != null)
+        ResolveSpeechService();
+        if (_speechService != null)
         {
-            dictationController.OnMicrophoneStateChanged += UpdateLabel;
-            UpdateLabel(dictationController.IsMicrophoneEnabled);
+            _speechService.OnMicrophoneStateChanged += UpdateLabel;
+            UpdateLabel(_speechService.IsMicrophoneEnabled);
         }
     }
 
     private void OnDisable()
     {
-        if (dictationController != null)
+        if (_speechService != null)
         {
-            dictationController.OnMicrophoneStateChanged -= UpdateLabel;
+            _speechService.OnMicrophoneStateChanged -= UpdateLabel;
         }
     }
 
