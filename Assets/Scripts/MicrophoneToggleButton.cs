@@ -118,33 +118,4 @@ public class MicrophoneToggleButton : MonoBehaviour
             label.text = microphoneEnabled ? micOnText : micOffText;
         }
     }
-}       _button.onClick.RemoveListener(HandleClick);
-        }
-
-        if (dictationController != null)
-        {
-            dictationController.OnMicrophoneStateChanged -= UpdateVisuals;
-        }
-    }
-
-    private void HandleClick()
-    {
-        if (dictationController != null)
-        {
-            dictationController.ToggleMicrophone();
-        }
-    }
-
-    private void UpdateVisuals(bool micEnabled)
-    {
-        if (iconImage != null)
-        {
-            iconImage.sprite = micEnabled ? micOnSprite : micOffSprite;
-        }
-
-        if (label != null)
-        {
-            label.text = micEnabled ? micOnText : micOffText;
-        }
-    }
 }
