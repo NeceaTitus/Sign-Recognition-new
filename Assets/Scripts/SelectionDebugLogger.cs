@@ -21,6 +21,7 @@ public class SelectionDebugLogger : MonoBehaviour
 
     private void Awake()
     {
+        // Comentariu de test
         if (watchedField == null)
         {
             watchedField = GetComponent<TMP_InputField>();
